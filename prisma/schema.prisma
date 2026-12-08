@@ -1,0 +1,124 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  REQUESTER
+  ATTENDANT
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TicketCategory {
+  ACCESS_PERMISSIONS
+  EQUIPMENT
+  SYSTEMS
+  OTHER
+}
+
+enum TicketHistoryAction {
+  OPENED
+  ASSIGNED
+  COMMENTED
+  RESOLVED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  requestedTickets Ticket[] @relation("TicketRequester")
+  assignedTickets  Ticket[] @relation("TicketAssignee")
+
+  comments Comment[]
+
+  historyAuthored TicketHistory[] @relation("HistoryAuthor")
+  historyAssigned TicketHistory[] @relation("HistoryAssignee")
+}
+
+model Ticket {
+  id          String         @id @default(cuid())
+  title       String         @db.VarChar(120)
+  description String         @db.Text
+  category    TicketCategory
+  priority    TicketPriority
+  status      TicketStatus   @default(OPEN)
+
+  requesterId String
+  requester   User   @relation("TicketRequester", fields: [requesterId], references: [id], onDelete: Restrict)
+
+  assigneeId String?
+  assignee   User?   @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+
+  resolution String?   @db.Text
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
+  resolvedAt DateTime? @db.Timestamptz(3)
+
+  comments Comment[]
+
+  history TicketHistory[]
+
+  @@index([requesterId, createdAt])
+  @@index([status, createdAt])
+  @@index([assigneeId, status])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  ticketId  String
+  authorId  String
+  content   String   @db.VarChar(2000)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  author User   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  historyEntry TicketHistory? @relation("CommentHistory")
+
+  @@index([ticketId, createdAt])
+}
+
+model TicketHistory {
+  id             String              @id @default(cuid())
+  ticketId       String
+  authorId       String
+  action         TicketHistoryAction
+  fromStatus     TicketStatus?
+  toStatus       TicketStatus?
+  assignedUserId String?
+  commentId      String?             @unique
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+
+  ticket       Ticket   @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  author       User     @relation("HistoryAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  assignedUser User?    @relation("HistoryAssignee", fields: [assignedUserId], references: [id], onDelete: Restrict)
+  comment      Comment? @relation("CommentHistory", fields: [commentId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId, createdAt, id])
+}
