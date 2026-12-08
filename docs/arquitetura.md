@@ -136,7 +136,9 @@ Mocks não comprovam transações ou concorrência no banco. Esses cenários exi
 
 - [x] Registrar ambiente de referência e fixar dependências da base; acompanhar a pendência de manutenção do ESLint.
 - [ ] Escolher biblioteca e estratégia de sessão.
-- [ ] Definir execução local do PostgreSQL e banco isolado de testes.
+- [x] Configurar PostgreSQL local com Docker Compose.
+- [x] Configurar Prisma ORM 7.10.1, esquema inicial e migração no banco local.
+- [ ] Configurar banco PostgreSQL isolado para testes.
 - [ ] Definir estratégia transacional para disputas e operações simultâneas.
 - [ ] Escolher hospedagem da aplicação e do PostgreSQL considerando custos e limitações reais.
 - [ ] Definir reposição e proteção dos dados públicos de demonstração.

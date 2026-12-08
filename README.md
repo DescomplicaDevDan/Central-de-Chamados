@@ -8,7 +8,7 @@ Pedidos de suporte dispersos dificultam acompanhar responsáveis e soluções. E
 
 A interface usa Next.js App Router, React, TypeScript estrito, Tailwind CSS e componentes reutilizáveis. Vitest e React Testing Library estão configurados para testes de componentes.
 
-O PostgreSQL local pode ser iniciado com Docker Compose. Prisma, esquema do banco, autenticação e integração dos chamados com o banco ainda estão pendentes. A aplicação ainda não lê nem grava dados no PostgreSQL.
+O PostgreSQL local é executado com Docker Compose. Prisma ORM 7 está configurado, com os modelos User, Ticket, Comment e TicketHistory e uma migração inicial. A aplicação ainda não usa o Prisma Client nas telas; autenticação e operações de chamados continuam pendentes.
 
 ## Executar localmente
 
@@ -28,7 +28,7 @@ No primeiro uso, crie o arquivo local de variáveis e defina nele uma senha excl
 Copy-Item .env.example .env
 ```
 
-Abra `.env` e preencha `POSTGRES_PASSWORD` com uma senha exclusiva para o banco local. Não compartilhe nem versione esse arquivo.
+Abra `.env` e preencha `POSTGRES_PASSWORD` com uma senha exclusiva. Use a mesma senha em `DATABASE_URL`, no lugar de `SUBSTITUA_PELA_SENHA_LOCAL`. Não compartilhe nem versione esse arquivo.
 
 Inicie o PostgreSQL e confira se está pronto:
 
@@ -37,7 +37,14 @@ docker compose up -d
 docker compose ps
 ```
 
-O serviço `db` deve aparecer com status `healthy`. Inicie a aplicação em outro terminal:
+O serviço `db` deve aparecer com status `healthy`. Aplique as migrações e gere o Prisma Client:
+
+```powershell
+npx prisma migrate dev
+npx prisma generate
+```
+
+Inicie a aplicação em outro terminal:
 
 ```powershell
 npm run dev
@@ -66,7 +73,7 @@ Vitest e React Testing Library estão configurados para testes de componentes. P
 - Código em `src/app`, com página e layout como Server Components.
 - Domínios `tickets`, `auth` e `users` serão criados quando suas funcionalidades forem implementadas.
 - Server Actions e Route Handlers atenderão as operações no servidor, sem Express separado.
-- PostgreSQL local é executado com Docker Compose; Prisma e Zod ainda não estão instalados, e a aplicação ainda não se conecta ao banco.
+- PostgreSQL local é executado com Docker Compose; Prisma ORM 7.10.1 e a migração inicial estão configurados. Zod ainda não está instalado, e a aplicação ainda não usa o Prisma Client nas telas.
 - Dependências e lock versionados; arquivos gerados e segredos ignorados pelo Git.
 
 Consulte a [documentação](docs/README.md), as [regras e critérios de aceite](docs/produto.md) e as [decisões técnicas](docs/arquitetura.md).

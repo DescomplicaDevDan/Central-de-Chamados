@@ -62,15 +62,16 @@ Os caminhos abaixo são previstos e podem ser refinados antes da implementação
 
 **Arquivos previstos:** `prisma/`, módulo de banco em `src/lib/`, `.env.example`, documentação local e testes de integração.
 
-- [ ] Configurar PostgreSQL local e de testes isolados.
-- [ ] Modelar User, Ticket, Comment, TicketHistory, Status e Priority.
-- [ ] Definir relações, nulabilidade, restrições e índices iniciais.
-- [ ] Criar migração inicial versionada.
-- [ ] Validar migrações em banco vazio de desenvolvimento ou teste.
+- [x] Configurar PostgreSQL local com Docker Compose.
+- [ ] Configurar PostgreSQL isolado para testes.
+- [x] Configurar Prisma ORM 7.10.1, o adaptador PostgreSQL e a geração do Prisma Client.
+- [x] Modelar User, Ticket, Comment, TicketHistory e os enums do domínio.
+- [x] Definir relações, nulabilidade, restrições e índices iniciais.
+- [x] Criar migração inicial versionada e aplicá-la ao banco local vazio.
 - [ ] Criar seed inicial fictício e reproduzível.
-- [ ] Documentar variáveis sem valores secretos.
+- [x] Documentar variáveis sem valores secretos.
 
-**Verificação:** validação do esquema, geração do cliente, aplicação de migrações e integridade referencial em banco de teste.
+**Verificação:** esquema validado, Prisma Client gerado e migração inicial aplicada ao PostgreSQL local vazio. Testes de integridade referencial em banco isolado permanecem pendentes.
 
 **Fluxo de dados:** scripts locais → Prisma → PostgreSQL. A interface ainda não precisa consumir o banco.
 
