@@ -111,6 +111,7 @@ Esquemas de formato podem ser compartilhados com formulários. Regras de negóci
 ## Autenticação e demonstração
 
 - Escolher biblioteca mantida e compatível com as versões adotadas, evitando criar um protocolo próprio.
+- Normalizar o e-mail removendo espaços externos e usando minúsculas antes de autenticar ou persistir; rejeitar valores não canônicos no banco.
 - Sessão em cookie com proteções apropriadas, incluindo HttpOnly, SameSite e Secure em produção.
 - Definir expiração, invalidação no logout e proteção de operações conforme a biblioteca.
 - Senhas persistidas somente com hash adequado; nunca em texto simples.
@@ -130,7 +131,7 @@ Esquemas de formato podem ser compartilhados com formulários. Regras de negóci
 | E2E | Login, abertura, atendimento, comentários, resolução e isolamento entre usuários |
 | CI | Instalação reproduzível, lint, tipos, testes e build |
 
-Mocks não comprovam transações ou concorrência no banco. Esses cenários exigem integração com PostgreSQL de teste. Os testes serão adicionados junto das funcionalidades; a etapa 9 consolida a cobertura e o pipeline.
+Vitest e React Testing Library já estão configurados e cobrem componentes da interface. Mocks não comprovam transações ou concorrência no banco; esses cenários exigem integração com PostgreSQL de teste. Os testes de cada funcionalidade serão adicionados junto com sua implementação; a etapa 9 consolida a cobertura e o pipeline.
 
 ## Decisões pendentes
 
@@ -138,9 +139,12 @@ Mocks não comprovam transações ou concorrência no banco. Esses cenários exi
 - [ ] Escolher biblioteca e estratégia de sessão.
 - [x] Configurar PostgreSQL local com Docker Compose.
 - [x] Configurar Prisma ORM 7.10.1, esquema inicial e migração no banco local.
+- [x] Adicionar e aplicar localmente restrições `CHECK` para e-mail canônico, limites de texto e estados válidos do chamado.
+- [ ] Testar essas restrições em PostgreSQL isolado.
+- [ ] Normalizar o e-mail na entrada de autenticação e testar que a busca e a unicidade ignoram diferenças de caixa.
 - [ ] Configurar banco PostgreSQL isolado para testes.
 - [ ] Definir estratégia transacional para disputas e operações simultâneas.
 - [ ] Escolher hospedagem da aplicação e do PostgreSQL considerando custos e limitações reais.
 - [ ] Definir reposição e proteção dos dados públicos de demonstração.
 
-O projeto usa npm e `package-lock.json`. Os scripts atuais estão no README da raiz; scripts de testes serão adicionados nas entregas correspondentes.
+O projeto usa npm e `package-lock.json`. Os scripts disponíveis, incluindo `test` e `test:watch`, estão documentados no README da raiz. A configuração atual do Vitest cobre testes de componentes; testes de domínio, integração com PostgreSQL, Playwright e CI continuam pendentes.

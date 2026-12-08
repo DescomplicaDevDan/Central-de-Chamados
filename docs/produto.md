@@ -60,7 +60,7 @@ Conteúdo textual é texto simples, sem execução de HTML. Prioridade não impl
 
 ### Login
 
-Informar e-mail e senha → servidor valida credenciais → estabelece sessão → abre área do perfil. Credenciais inválidas recebem mensagem genérica. Logout invalida o acesso pela sessão anterior.
+Informar e-mail e senha → servidor remove espaços externos e converte o e-mail para minúsculas antes da busca → valida credenciais → estabelece sessão → abre área do perfil. A mesma conta é reconhecida sem diferença entre maiúsculas e minúsculas no e-mail. Credenciais inválidas recebem mensagem genérica. Logout invalida o acesso pela sessão anterior.
 
 ### Abertura
 

@@ -37,7 +37,7 @@ Os caminhos abaixo são previstos e podem ser refinados antes da implementação
 
 **Verificação:** instalar pelo lock, executar lint, typecheck e build; iniciar a aplicação localmente.
 
-**Fluxo de dados:** navegador solicita uma rota → Next.js renderiza a página inicial. Ainda sem banco.
+**Fluxo de dados:** navegador solicita uma rota → Next.js renderiza a página inicial. PostgreSQL e esquema Prisma já existem localmente, mas as telas ainda não leem nem gravam no banco.
 
 ## 3. Criar layout e estados visuais
 
@@ -45,14 +45,17 @@ Os caminhos abaixo são previstos e podem ser refinados antes da implementação
 
 **Arquivos previstos:** layouts e páginas em `src/app/`, estilos e `src/components/`.
 
-- [ ] Criar estrutura responsiva e navegação para os dois perfis.
-- [ ] Criar campos, botões, badges de status, mensagens e confirmação acessível.
-- [ ] Implementar estados de carregamento, vazio, erro e envio pendente.
-- [ ] Verificar rótulos, foco, contraste e navegação por teclado.
+- [x] Criar a estrutura responsiva base, navegação e componentes reutilizáveis de interface.
+- [ ] Conectar a navegação às rotas e permissões reais de cada perfil.
+- [x] Criar campos, botões, cards, badge e estados visuais reutilizáveis.
+- [ ] Criar confirmação acessível para ações que alteram dados.
+- [x] Criar estados reutilizáveis de carregamento, vazio e erro, com testes de componentes.
+- [ ] Integrar os estados às consultas e aos envios reais, incluindo envio pendente.
+- [ ] Verificar rótulos, foco, contraste e navegação por teclado em celular e desktop.
 - [ ] Usar dados fictícios temporários claramente identificados, sem simular persistência real.
 - [ ] Usar Client Components apenas onde houver interação.
 
-**Verificação:** lint, tipos, build e inspeção em celular e desktop; testes de componentes para interações relevantes quando configurados.
+**Verificação:** lint, tipos, build e testes dos componentes existentes. A revisão visual, responsiva e de acessibilidade ainda precisa ser feita; os componentes ainda não representam fluxos persistidos.
 
 **Fluxo de dados:** navegação → página → componentes. Dados temporários ainda não representam registros no banco.
 
@@ -68,10 +71,12 @@ Os caminhos abaixo são previstos e podem ser refinados antes da implementação
 - [x] Modelar User, Ticket, Comment, TicketHistory e os enums do domínio.
 - [x] Definir relações, nulabilidade, restrições e índices iniciais.
 - [x] Criar migração inicial versionada e aplicá-la ao banco local vazio.
+- [x] Adicionar restrições `CHECK` para e-mail canônico, limites de texto e combinações válidas de status, responsável e resolução; aplicar no banco local.
+- [ ] Testar rejeição de dados inválidos e integridade referencial em PostgreSQL isolado.
 - [ ] Criar seed inicial fictício e reproduzível.
 - [x] Documentar variáveis sem valores secretos.
 
-**Verificação:** esquema validado, Prisma Client gerado e migração inicial aplicada ao PostgreSQL local vazio. Testes de integridade referencial em banco isolado permanecem pendentes.
+**Verificação:** esquema validado, Prisma Client gerado, migração inicial aplicada ao PostgreSQL local vazio e nova migração de restrições aplicada. Testes de rejeição de dados inválidos e integridade referencial em banco isolado permanecem pendentes.
 
 **Fluxo de dados:** scripts locais → Prisma → PostgreSQL. A interface ainda não precisa consumir o banco.
 
@@ -83,6 +88,7 @@ Os caminhos abaixo são previstos e podem ser refinados antes da implementação
 
 - [ ] Validar e registrar a escolha da biblioteca de autenticação.
 - [ ] Implementar login, sessão e logout.
+- [ ] Normalizar e-mails (espaços removidos e minúsculas) antes de persistir e autenticar; testar unicidade sem diferença de caixa.
 - [ ] Armazenar senhas com hash adequado.
 - [ ] Proteger páginas, consultas e mutações no servidor.
 - [ ] Obter perfil e autoria a partir da sessão.
@@ -152,10 +158,10 @@ Os caminhos abaixo são previstos e podem ser refinados antes da implementação
 
 **Objetivo:** tornar a qualidade reproduzível. Testes das funcionalidades começam nas etapas anteriores.
 
-**Arquivos previstos:** configuração Vitest, testes de componentes e integração, configuração Playwright, `tests/`, `.github/workflows/` e documentação de comandos.
+**Arquivos previstos:** ampliar a configuração Vitest e os testes existentes, configurar testes de integração, Playwright, `tests/`, `.github/workflows/` e documentação de comandos.
 
-- [ ] Cobrir regras críticas com Vitest.
-- [ ] Testar formulários e confirmações com React Testing Library.
+- [ ] Ampliar a cobertura Vitest para regras críticas do domínio.
+- [ ] Ampliar os testes React Testing Library para formulários, confirmações e estados pendentes.
 - [ ] Verificar transações e concorrência em PostgreSQL isolado.
 - [ ] Cobrir fluxos de ambos os perfis com Playwright.
 - [ ] Cobrir tentativa de acesso indevido em E2E.
