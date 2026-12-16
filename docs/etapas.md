@@ -73,6 +73,10 @@ Os caminhos abaixo são previstos e podem ser refinados antes da implementação
 - [x] Criar migração inicial versionada e aplicá-la ao banco local vazio.
 - [x] Adicionar restrições `CHECK` para e-mail canônico, limites de texto e combinações válidas de status, responsável e resolução; aplicar no banco local.
 - [ ] Testar rejeição de dados inválidos e integridade referencial em PostgreSQL isolado.
+- [ ] Evoluir o esquema de Ticket para impacto, urgência e prioridade P1–P4 calculada pelo servidor.
+- [ ] Adicionar histórico de triagem com valores anteriores/novos de impacto, urgência e prioridade.
+- [ ] Modelar visibilidade pública/interna de comentários e origem `OPERATIONAL`/`PRACTICE` dos chamados.
+- [ ] Modelar cenários e tentativas de treino, incluindo relações, isolamento e índices necessários.
 - [ ] Criar seed inicial fictício e reproduzível.
 - [x] Documentar variáveis sem valores secretos.
 
@@ -106,14 +110,15 @@ Os caminhos abaixo são previstos e podem ser refinados antes da implementação
 **Arquivos previstos:** `src/domains/tickets/`, páginas de listagem, criação e detalhe; testes correspondentes.
 
 - [ ] Validar formulário com Zod no servidor.
-- [ ] Criar chamado Aberto e histórico na mesma transação.
+- [ ] Receber impacto e urgência; calcular prioridade no domínio, sem confiar no valor enviado pelo cliente.
+- [ ] Criar chamado operacional Aberto e histórico na mesma transação.
 - [ ] Implementar listagem e detalhe respeitando visibilidade.
 - [ ] Exibir responsável, status, categoria, prioridade e datas.
 - [ ] Tratar dados inválidos, registro inexistente e acesso indevido.
 - [ ] Integrar estados visuais aos dados reais.
 - [ ] Remover dados temporários das telas entregues.
 
-**Verificação:** CA05 e CA07–CA10, persistência de CA30 e estados pertinentes. Testar leitura cruzada entre solicitantes e rollback da criação.
+**Verificação:** CA05, CA07–CA10, CA30 e CA37; testar leitura cruzada entre solicitantes, prioridade enviada adulterada e rollback da criação.
 
 **Fluxo de dados:** envio → sessão e Zod → domínio → transação de chamado e histórico → PostgreSQL → detalhe atualizado.
 
@@ -124,6 +129,7 @@ Os caminhos abaixo são previstos e podem ser refinados antes da implementação
 **Arquivos previstos:** comandos do domínio tickets, ações de assumir e resolver, confirmações e testes de integração.
 
 - [ ] Assumir e iniciar atendimento em operação atômica.
+- [ ] Permitir ao responsável atualizar impacto/urgência e recalcular prioridade em uma transação com histórico.
 - [ ] Restringir resolução ao responsável.
 - [ ] Exigir descrição válida para resolver.
 - [ ] Gravar resolução, data e histórico na mesma transação.
@@ -131,26 +137,33 @@ Os caminhos abaixo são previstos e podem ser refinados antes da implementação
 - [ ] Tratar disputa entre atendentes e tela desatualizada.
 - [ ] Confirmar ações e atualizar os dados exibidos após sucesso.
 
-**Verificação:** CA11–CA18 e CA28, exceto partes de comentários concluídas na etapa 8; integração com PostgreSQL para concorrência e atomicidade.
+**Verificação:** CA11–CA18, CA28 e CA38, exceto partes de comentários concluídas na etapa 8; integração com PostgreSQL para concorrência e atomicidade.
 
 **Fluxo de dados:** confirmação → sessão → autorização e estado atual → atualização condicional/transacional e histórico → resposta ou conflito → interface atualizada.
 
-## 8. Implementar comentários, histórico e consultas completas
+## 8. Implementar comentários, histórico, consultas e treino
 
-**Objetivo:** completar acompanhamento e organização da fila.
+**Objetivo:** completar acompanhamento, organizar a fila e oferecer prática segura para atendentes.
 
-**Arquivos previstos:** consultas e comandos de tickets, componentes de comentários e histórico, filtros e paginação.
+**Arquivos previstos:** consultas e comandos de tickets, componentes de resposta pública/nota interna, filtros, paginação e `src/domains/training/`.
 
 - [ ] Adicionar comentários com autoria e histórico atômicos.
+- [ ] Distinguir resposta pública de nota interna e aplicar visibilidade no servidor em detalhe, histórico, busca, paginação e contagens.
 - [ ] Aplicar permissões e bloqueio após resolução, inclusive sob concorrência.
 - [ ] Exibir histórico cronológico completo.
+- [ ] Criar cenários fictícios reproduzíveis com contexto, pistas liberáveis e critérios de avaliação explícitos.
+- [ ] Iniciar tentativas de prática isoladas, persistir decisões e reaproveitar as regras do domínio de tickets.
+- [ ] Permitir que o atendente retome ou revise somente as próprias tentativas concluídas/em andamento.
+- [ ] Manter chamados e contagens de treino fora de toda consulta operacional; restringir tentativas ao atendente autor.
+- [ ] Liberar fatos progressivamente e avaliar decisões estruturadas no servidor, sem pontuar texto livre ou alegar certificação.
+- [ ] Exibir devolutiva com critérios atendidos, pistas e revisão guiada.
 - [ ] Implementar busca por identificador e título.
 - [ ] Implementar filtros combináveis e filtros do atendente.
 - [ ] Implementar paginação de 10 itens e contagens autorizadas.
 - [ ] Preservar critérios na URL e voltar à página 1 ao alterá-los.
 - [ ] Tratar parâmetros inválidos e ausência de resultados.
 
-**Verificação:** completar CA13, CA17 e CA19–CA26; testar combinação de filtros, isolamento de dados e concorrência entre comentário e resolução.
+**Verificação:** completar CA13, CA17, CA19–CA26 e CA39–CA46; testar combinação de filtros, isolamento, visibilidade de notas e separação entre treino e operação.
 
 **Fluxo de dados:** comentário → comando autorizado → comentário e histórico no banco. Filtros → URL validada → consulta paginada no servidor → lista autorizada.
 
@@ -162,16 +175,16 @@ Os caminhos abaixo são previstos e podem ser refinados antes da implementação
 
 - [ ] Ampliar a cobertura Vitest para regras críticas do domínio.
 - [ ] Ampliar os testes React Testing Library para formulários, confirmações e estados pendentes.
-- [ ] Verificar transações e concorrência em PostgreSQL isolado.
+- [ ] Verificar transações, concorrência, visibilidade e isolamento treino/operação em PostgreSQL isolado.
 - [ ] Cobrir fluxos de ambos os perfis com Playwright.
-- [ ] Cobrir tentativa de acesso indevido em E2E.
+- [ ] Cobrir tentativa de acesso indevido, filtragem de notas internas e isolamento do modo de treino em E2E.
 - [ ] Revisar teclado, foco, rótulos, mensagens e responsividade.
 - [ ] Criar CI com instalação pelo lock, lint, tipos, testes e build.
 - [ ] Preparar banco e dados de teste reproduzíveis no CI.
 - [ ] Separar segredos e ambientes; não usar banco de demonstração em testes.
 - [ ] Documentar resultados reais e eventuais limitações.
 
-**Verificação:** CA27–CA34 e revisão dos critérios anteriores. Confirmar a execução do pipeline após o autor enviar as alterações ao GitHub.
+**Verificação:** CA27–CA46 e revisão dos critérios anteriores. Confirmar a execução do pipeline após o autor enviar as alterações ao GitHub.
 
 **Fluxo de dados:** testes simulam interações e requisições → aplicação de teste → banco isolado → asserções sobre resultados e efeitos persistidos.
 

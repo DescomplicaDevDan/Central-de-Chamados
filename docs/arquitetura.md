@@ -58,6 +58,7 @@ src/
     auth/              # Sessão, autenticação e acesso
     users/             # Perfis e dados de usuário
     tickets/           # Consultas, comandos, validação e regras de chamados
+    training/          # Cenários, tentativas e avaliação estruturada de prática
   components/          # Componentes compartilhados de interface
   lib/                 # Banco e utilitários de infraestrutura
 prisma/                # Esquema, migrações e seed
@@ -75,6 +76,7 @@ A estrutura será criada gradualmente, conforme houver código que justifique ca
 - **Server Actions:** entrada preferencial para mutações feitas pela interface; sempre validar sessão, entrada e autorização.
 - **Route Handlers:** endpoints quando necessários, como os exigidos pela solução de autenticação. Não criar uma API REST redundante para cada action.
 - **Domínio tickets:** fonte única das regras de transição, responsabilidade e acesso aos chamados.
+- **Domínio training:** mantém cenários fictícios, tentativas e devolutivas; reutiliza as regras de tickets sem misturar treino com consultas operacionais.
 - **Prisma e PostgreSQL:** persistência, transações e restrições de integridade. Acesso somente pelo servidor.
 
 Não haverá servidor Express separado. Componentes cliente não importam cliente de banco nem módulos com segredos.
@@ -100,13 +102,23 @@ Esquemas de formato podem ser compartilhados com formulários. Regras de negóci
 ## Modelo relacional previsto
 
 - User possui chamados como solicitante e, quando atendente, como responsável.
-- Ticket pertence a um solicitante e pode ter um responsável.
-- Comment pertence a um Ticket e a um autor.
-- TicketHistory pertence a um Ticket e a um autor.
-- Status e Priority serão valores enumerados com rótulos em português na interface.
+- Ticket pertence a um solicitante, pode ter responsável e registra origem operacional ou de treino, impacto, urgência e prioridade calculada.
+- A prioridade P1–P4 é calculada no domínio a partir da matriz de impacto/urgência; não se confia em prioridade enviada pelo navegador.
+- Comment pertence a um Ticket e a um autor; sua visibilidade é pública ou interna e filtra todos os caminhos de leitura no servidor.
+- TicketHistory pertence a um Ticket e a um autor; recebe ação de triagem e dados antes/depois de impacto, urgência e prioridade, além das transições e do comentário associado.
+- TrainingScenario contém instrução inicial, fatos liberáveis e critérios; TrainingAttempt relaciona atendente, cenário e chamado de prática.
+- Chamados de prática usam o fluxo comum de tickets, mas um campo de origem obrigatório os exclui explicitamente de filas, buscas, contagens e relatórios operacionais.
+- Status, Impact, Urgency, Priority e CommentVisibility serão valores enumerados com rótulos em português na interface.
 - Datas serão armazenadas de forma consistente e formatadas para apresentação.
 - Índices serão definidos para as consultas implementadas; não serão apresentados ganhos de desempenho sem medição.
 - Restrições do banco complementarão as regras do domínio quando apropriado.
+
+### Laboratório de prática
+
+- Cenários e rubricas são dados fictícios mantidos no servidor; o cliente recebe somente fatos liberados durante a tentativa.
+- A avaliação da primeira versão é determinística e limitada a decisões estruturadas e critérios concluídos. Respostas em texto livre recebem revisão guiada, sem pontuação automática ou IA.
+- Tentativas são privadas ao atendente que as iniciou. A origem `PRACTICE` é aplicada em toda consulta para impedir mistura com chamados operacionais.
+- Seed de treino é reproduzível e não usa nomes, contas, equipamentos ou credenciais reais.
 
 ## Autenticação e demonstração
 
@@ -125,10 +137,10 @@ Esquemas de formato podem ser compartilhados com formulários. Regras de negóci
 
 | Camada | Evidências esperadas |
 | --- | --- |
-| Unitários | Validação, permissões e transições de status |
-| Componentes | Campos, mensagens, estados pendentes e confirmações pelo comportamento visível |
-| Integração com PostgreSQL | Persistência, restrições, rollback e tentativas concorrentes |
-| E2E | Login, abertura, atendimento, comentários, resolução e isolamento entre usuários |
+| Unitários | Validação, permissões, matriz impacto/urgência e transições de status |
+| Componentes | Campos, mensagens, estados pendentes, confirmações e visibilidade de respostas/notas |
+| Integração com PostgreSQL | Persistência, restrições, rollback, concorrência e separação treino/operação |
+| E2E | Login, abertura, atendimento, notas internas, resolução, treino e isolamento entre usuários |
 | CI | Instalação reproduzível, lint, tipos, testes e build |
 
 Vitest e React Testing Library já estão configurados e cobrem componentes da interface. Mocks não comprovam transações ou concorrência no banco; esses cenários exigem integração com PostgreSQL de teste. Os testes de cada funcionalidade serão adicionados junto com sua implementação; a etapa 9 consolida a cobertura e o pipeline.
